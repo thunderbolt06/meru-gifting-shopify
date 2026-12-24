@@ -101,7 +101,7 @@
         <div
           class="sticky-add-to-cart__variant"
           data-testid="sticky-variant-title"
-          {% if product.has_only_default_variant %}
+          {% if product.has_only_default_variant or current_variant.title == 'Default Title' %}
             style="display: none;"
           {% endif %}
         >

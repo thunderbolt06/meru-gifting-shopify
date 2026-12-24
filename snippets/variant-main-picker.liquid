@@ -24,7 +24,14 @@
   assign fieldset_index = 0
 %}
 
-{% unless product_resource.has_only_default_variant %}
+{% liquid
+  # Meru: 175 products carry one option ("Color") whose only value is "Default Title". Treat them as having no variants.
+  assign mg_fake_default = false
+  if product_resource.variants.size == 1 and product_resource.variants.first.title == 'Default Title'
+    assign mg_fake_default = true
+  endif
+%}
+{% unless product_resource.has_only_default_variant or mg_fake_default %}
   {% if has_custom_variant_buttons %}
     {% render 'variant-button-custom-styles', block_settings: block_settings, block_id: block.id %}
   {% endif %}

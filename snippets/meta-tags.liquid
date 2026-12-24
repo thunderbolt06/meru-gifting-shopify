@@ -74,6 +74,17 @@
     if request.url contains 'filter.' or request.url contains 'sort_by='
       assign noindex = true
     endif
+    # Meru: collections with no live products (for example after a range is set to draft) stay out of the index until they have products again
+    if collection.all_products_count == 0
+      assign noindex = true
+    endif
+  endif
+  # Meru: empty default blog and the old stub contact page (the real one is /pages/contact-us)
+  if request.page_type == 'blog' and blog.articles_count == 0
+    assign noindex = true
+  endif
+  if request.page_type == 'page' and page.handle == 'contact'
+    assign noindex = true
   endif
 -%}
 
@@ -189,7 +200,11 @@
 >
 
 <title>
-  {{ page_title }}
+  {%- if request.page_type == 'index' and page_title == shop.name -%}
+    Corporate Gifts &amp; Gift Hampers in Bangalore | {{ shop.name }}
+  {%- else -%}
+    {{ page_title }}
+  {%- endif -%}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
   {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}

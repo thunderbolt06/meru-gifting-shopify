@@ -4,6 +4,9 @@
   .mg-wa-float svg { width: 2rem; height: 2rem; fill: #ffffff; }
   .mg-wa-float:focus-visible { outline: 3px solid #C9A227; outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .mg-wa-float { transition: none; } .mg-wa-float:hover { transform: none; } }
+  /* Lift the bubble clear of the sticky add-to-cart bar on product pages, so it no longer covers the button. */
+  .mg-wa-float { transition: transform 0.15s ease, bottom 0.2s ease; }
+  body:has(.sticky-add-to-cart__bar[data-stuck='true']) .mg-wa-float { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 5.25rem); }
   @media print { .mg-wa-float { display: none; } }
 </style>
 <a class="mg-wa-float" href="https://wa.me/917892255078?text=Hi%20Meru%20Gifting%21" target="_blank" rel="noopener" aria-label="Chat with Meru Gifting on WhatsApp">
