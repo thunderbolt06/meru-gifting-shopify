@@ -145,6 +145,7 @@
           {% endif %}
         >
           {% for childLink in link.links %}
+  {%- if childLink.url contains '/collections/' -%}{%- assign mg_h = childLink.url | split: '/collections/' | last -%}{%- if mg_h != 'all' and collections[mg_h].all_products_count == 0 -%}{%- continue -%}{%- endif -%}{%- endif -%}
             {% assign break_after_modulo = forloop.index | modulo: links_before_wrap %}
             <li
               {% if break_after_modulo == 0 and should_break_columns %}
