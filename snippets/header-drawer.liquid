@@ -156,6 +156,7 @@
                         tabindex="-1"
                       >
                         {%- for childlink in link.links -%}
+                          {%- if childlink.url contains '/collections/' -%}{%- assign mg_h = childlink.url | split: '/collections/' | last -%}{%- if mg_h != 'all' and collections[mg_h].all_products_count == 0 -%}{%- continue -%}{%- endif -%}{%- endif -%}
                           <li
                             class="menu-drawer__list-item"
                             style="--menu-drawer-animation-index: {{ forloop.index }};"
@@ -217,6 +218,7 @@
                     tabindex="-1"
                   >
                     {%- for childlink in link.links -%}
+                      {%- if childlink.url contains '/collections/' -%}{%- assign mg_h = childlink.url | split: '/collections/' | last -%}{%- if mg_h != 'all' and collections[mg_h].all_products_count == 0 -%}{%- continue -%}{%- endif -%}{%- endif -%}
                       <li
                         class="menu-drawer__list-item"
                         style="--menu-drawer-animation-index: {{ animation_index }};"
@@ -341,6 +343,7 @@
                         >
                           {% assign first_accordion_open = false -%}
                           {%- for childlink in link.links -%}
+                            {%- if childlink.url contains '/collections/' -%}{%- assign mg_h = childlink.url | split: '/collections/' | last -%}{%- if mg_h != 'all' and collections[mg_h].all_products_count == 0 -%}{%- continue -%}{%- endif -%}{%- endif -%}
                             <li
                               class="
                                 menu-drawer__list-item

@@ -1,0 +1,56 @@
+{%- doc -%}
+  Friendly dead-end for ranges that are not listed online right now (their products are set to draft).
+  Shows itself only where there is nothing to buy, so it disappears on its own when products are active again.
+
+  @param {string} kind - 'collection' (collection with no live products) or 'product' (product URL that now 404s)
+  @param {string} [name] - Range name for the WhatsApp message
+{%- enddoc -%}
+{%- liquid
+  if kind == 'product'
+    assign h = 'This product is not listed online right now'
+    assign p = 'It may still be available to order. Tell us what you were looking for and we will reply with what is in stock, with prices.'
+    assign wa = 'Hi Meru Gifting, I was looking for a product that is no longer listed on the site.'
+  else
+    assign h = 'This range is not listed online right now'
+    assign p = 'We are updating it. Tell us what you are looking for and we will share what is available, with prices.'
+    assign wa = 'Hi Meru Gifting, I am interested in your ' | append: name | append: ' range. What is available right now?'
+  endif
+-%}
+<style>
+  .mg-onreq { max-width: 720px; margin: 0 auto; padding: clamp(2rem, 6vw, 4rem) 1.25rem; text-align: center; grid-column: 1 / -1; }
+  .mg-onreq__k { color: #c9a227; font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 .6rem; }
+  .mg-onreq h2 { font-family: var(--mg-serif, serif); color: #f3c969; font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.2; margin: 0 0 .75rem; }
+  .mg-onreq p { color: #cfc7b4; margin: 0 0 1.4rem; line-height: 1.6; }
+  .mg-onreq__cta { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-bottom: 1.75rem; }
+  .mg-onreq__more { display: flex; flex-wrap: wrap; gap: .5rem .6rem; justify-content: center; align-items: center; font-size: .9rem; color: #a59d8a; }
+  .mg-onreq__more a { color: #e8e0cc; text-decoration: none; border: 1px solid #3a3326; border-radius: 999px; padding: .4rem .9rem; }
+  .mg-onreq__more a:hover, .mg-onreq__more a:focus-visible { border-color: #c9a227; color: #f3c969; }
+</style>
+<div class="mg-onreq"{% if kind == 'product' %} id="mg-onreq-product" hidden{% endif %}>
+  <p class="mg-onreq__k">Available on request</p>
+  <h2>{{ h }}</h2>
+  <p>{{ p }}</p>
+  <div class="mg-onreq__cta">
+    <a class="mg-btn mg-btn--gold" href="/pages/bulk-enquiry">Send an enquiry</a>
+    <a class="mg-btn mg-btn--outline" href="https://wa.me/917892255078?text={{ wa | url_encode }}" target="_blank" rel="noopener">Ask on WhatsApp</a>
+  </div>
+  <div class="mg-onreq__more">
+    <span>Or browse:</span>
+    <a href="/collections/corporate-gift-hampers">Corporate hampers</a>
+    <a href="/collections/corporate-gifts">Corporate gifts</a>
+    <a href="/collections/awards-recognition-gifts">Awards &amp; mementos</a>
+    <a href="/collections/customised-orders">Customised</a>
+  </div>
+</div>
+{%- if kind == 'product' -%}
+<script>
+  /* The 404 template cannot see the requested path in Liquid, so reveal this only for product URLs. */
+  (function () {
+    var el = document.getElementById('mg-onreq-product');
+    if (!el || location.pathname.indexOf('/products/') === -1) return;
+    el.hidden = false;
+    var a = el.querySelector('a[href*="wa.me"]');
+    if (a) a.href = a.href.replace(/\.$|%2E$/i, '') + encodeURIComponent(': ' + location.origin + location.pathname);
+  })();
+</script>
+{%- endif -%}

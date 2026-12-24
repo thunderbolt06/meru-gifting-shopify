@@ -27,7 +27,7 @@
       <div>
         <h4>{{ link.title }}</h4>
         <ul>
-          {% for child in link.links limit: 10 %}<li><a href="{{ child.url }}">{{ child.title }}</a></li>{% endfor %}
+          {% for child in link.links limit: 10 %}{% if child.url contains '/collections/' %}{% assign mg_h = child.url | split: '/collections/' | last %}{% if mg_h != 'all' and collections[mg_h].all_products_count == 0 %}{% continue %}{% endif %}{% endif %}<li><a href="{{ child.url }}">{{ child.title }}</a></li>{% endfor %}
         </ul>
       </div>
     {% endif %}

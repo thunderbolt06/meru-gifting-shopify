@@ -4,7 +4,8 @@
   part=bottom: buying guide, comparison table, FAQ (+ FAQPage schema), related guides.
 {%- endcomment -%}
 {%- assign d = collection.metafields.mgaeo.data.value -%}
-{%- if d != blank -%}
+{%- comment -%} Meru: the answer box quotes piece counts and prices, so hide it while the collection has no live products {%- endcomment -%}
+{%- if d != blank and collection.all_products_count > 0 -%}
 {%- if section.settings.part == 'top' -%}
   <div class="mg-wrap mgc-top">
     <div class="mgc-answer">

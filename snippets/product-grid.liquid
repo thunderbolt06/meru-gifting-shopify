@@ -107,6 +107,9 @@
       {% render 'text-block-styles' %}
       {% render 'price-styles' %}
       {% render 'product-card-gallery-zoom-details-styles' %}
+      {% if collection and collection.all_products_count == 0 %}
+        {% render 'mg-on-request', kind: 'collection', name: collection.title %}
+      {% else %}
       <div class="main-collection-grid__empty">
         <h2 class="main-collection-grid__empty-title h2">
           {{ 'content.no_products_found' | t }}
@@ -115,6 +118,7 @@
           {{ 'content.use_fewer_filters_html' | t: link: collection.url, class: 'main-collection-grid__empty-link' }}
         </p>
       </div>
+      {% endif %}
     {% else %}
       {% if enable_infinite_scroll %}
         <span ref="viewMorePrevious"></span>

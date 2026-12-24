@@ -77,6 +77,8 @@
   style="--menu-image-border-radius: {{ image_border_radius }}px;"
 >
   {% for link in parent_link.links %}
+    {%- comment -%} Meru: leave out a submenu link whose collection has no live products {%- endcomment -%}
+    {%- if link.url contains '/collections/' -%}{%- assign mg_h = link.url | split: '/collections/' | last -%}{%- if mg_h != 'all' and collections[mg_h].all_products_count == 0 -%}{%- continue -%}{%- endif -%}{%- endif -%}
     {% liquid
       # Decide whether to open a column span, and how many columns of the grid to span
       if forloop.first or open_column_span == false
