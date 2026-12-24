@@ -252,6 +252,9 @@
       </span>
     {% endif %}
     <div class="cart-totals__item cart-totals__tax-note cart-primary-typography">
+      {%- unless cart.taxes_included -%}
+        <small class="mg-gst-note">Prices exclude GST. 18% GST is added at checkout.</small><br>
+      {%- endunless -%}
       {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
     </div>
   </div>

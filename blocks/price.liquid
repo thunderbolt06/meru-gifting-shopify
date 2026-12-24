@@ -75,6 +75,11 @@
     </div>
   {% endif %}
 
+  {%- comment -%} Meru: store prices exclude GST; says so beside the main product price only. Follows the store tax setting. {%- endcomment -%}
+  {%- if request.page_type == 'product' and product_resource.id == product.id and cart.taxes_included == false -%}
+    <div class="tax-note mg-gst-note">+ 18% GST</div>
+  {%- endif -%}
+
   {%- if selected_variant != blank and block_settings.show_installments -%}
     <div class="installments">
       {%- assign product_form_installment_id = 'product-form-installment-' | append: block.id -%}
