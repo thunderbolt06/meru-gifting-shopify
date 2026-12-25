@@ -114,7 +114,24 @@
         <input
           type="hidden"
           name="quantity"
-          value="{% if variant.quantity_rule.min %}{{ variant.quantity_rule.min }}{% else %}1{% endif %}"
+          {%- liquid
+            capture mg_moq
+              render 'mg-moq', product: product
+            endcapture
+            assign mg_moq = mg_moq | plus: 0
+            assign mg_in_cart = 0
+            for mg_item in cart.items
+              if mg_item.product_id == product.id
+                assign mg_in_cart = mg_in_cart | plus: mg_item.quantity
+              endif
+            endfor
+            assign mg_qty_default = variant.quantity_rule.min | default: 1
+            assign mg_need = mg_moq | minus: mg_in_cart
+            if mg_need > mg_qty_default
+              assign mg_qty_default = mg_need
+            endif
+          -%}
+          value="{{ mg_qty_default }}"
         >
         {% render 'add-to-cart-button',
           add_to_cart_text: add_to_cart_text,

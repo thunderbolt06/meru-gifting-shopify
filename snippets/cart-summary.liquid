@@ -260,13 +260,49 @@
   </div>
 </div>
 
+{%- liquid
+  # Meru: minimum order per product (see mg-moq). Lists products that are short and blocks checkout until fixed.
+  assign mg_short = ''
+  assign mg_seen = ','
+  for mg_item in cart.items
+    assign mg_key = mg_item.product_id | append: ','
+    assign mg_find = ',' | append: mg_key
+    if mg_seen contains mg_find
+      continue
+    endif
+    assign mg_seen = mg_seen | append: mg_key
+    capture mg_moq
+      render 'mg-moq', product: mg_item.product
+    endcapture
+    assign mg_moq = mg_moq | plus: 0
+    assign mg_total = 0
+    for mg_other in cart.items
+      if mg_other.product_id == mg_item.product_id
+        assign mg_total = mg_total | plus: mg_other.quantity
+      endif
+    endfor
+    if mg_total < mg_moq
+      assign mg_line = mg_item.product.title | escape | append: ' (' | append: mg_total | append: ' of ' | append: mg_moq | append: ')'
+      assign mg_short = mg_short | append: '<li>' | append: mg_line | append: '</li>'
+    endif
+  endfor
+-%}
+{%- if mg_short != blank -%}
+  <div class="mg-moq-alert" role="alert">
+    <strong>Minimum order is 10 pieces per product.</strong>
+    <span>Increase the quantity to check out:</span>
+    <ul>{{ mg_short }}</ul>
+    <a href="https://wa.me/917892255078?text={{ 'Hi, I need fewer than 10 pieces of a product. Can you help?' | url_encode }}" target="_blank" rel="noopener">Need fewer? Ask us on WhatsApp</a>
+  </div>
+{%- endif -%}
+
 <div class="cart__ctas">
   <button
     type="submit"
     id="checkout"
     class="cart__checkout-button button"
     name="checkout"
-    {% if cart == empty %}
+    {% if cart == empty or mg_short != blank %}
       disabled
     {% endif %}
     form="cart-form"
@@ -276,7 +312,7 @@
     </span>
   </button>
 
-  {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons %}
+  {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons and mg_short == blank %}
     <div
       class="
         additional-checkout-buttons
@@ -289,6 +325,27 @@
 </div>
 
 {% stylesheet %}
+  .mg-moq-alert {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem 0.9rem;
+    margin-block: 0.75rem;
+    border: 1px solid #c9a24b;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .mg-moq-alert ul {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+  }
+
+  .mg-moq-alert a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
   .cart-actions {
     display: flex;
     flex-direction: column;
@@ -315,6 +372,7 @@
   }
 
   .cart-totals__tax-note {
+    display: block;
     color: var(--color-foreground-subdued);
   }
 

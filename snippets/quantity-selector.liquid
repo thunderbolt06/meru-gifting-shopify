@@ -29,6 +29,27 @@
   else
     assign min_quantity = variant.quantity_rule.min | default: 1
   endif
+
+  # Meru: minimum order per product (see mg-moq). On product pages the selector starts at
+  # whatever is still needed to reach it, so colours can be mixed. Cart lines are checked in cart-summary.
+  assign mg_default_quantity = variant.quantity_rule.min | default: 1
+  if line_index == null and min == null
+    capture mg_moq
+      render 'mg-moq', product: product
+    endcapture
+    assign mg_moq = mg_moq | plus: 0
+    assign mg_in_cart = 0
+    for mg_item in cart.items
+      if mg_item.product_id == product.id
+        assign mg_in_cart = mg_in_cart | plus: mg_item.quantity
+      endif
+    endfor
+    assign mg_need = mg_moq | minus: mg_in_cart
+    if mg_need > min_quantity
+      assign min_quantity = mg_need
+    endif
+    assign mg_default_quantity = min_quantity
+  endif
 %}
 
 <div
@@ -63,10 +84,10 @@
     <input
       type="number"
       name="{% if line_index %}updates[]{% else %}quantity{% endif %}"
-      value="{{ in_cart_quantity | default: variant.quantity_rule.min | default: 1 }}"
+      value="{{ in_cart_quantity | default: mg_default_quantity }}"
       data-cart-quantity="{{ cart | item_count_for_variant: variant.id }}"
       min="{{ min_quantity }}"
-      data-min="{{ variant.quantity_rule.min | default: 1 }}"
+      data-min="{{ mg_default_quantity }}"
       on:blur="/setQuantity"
       on:focus="/selectInputValue"
       ref="quantityInput"

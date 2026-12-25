@@ -50,7 +50,24 @@
       data-product-id="{{ product.id }}"
       data-product-url="{{ product.url }}"
       on:submit="/handleSubmit"
-      data-quantity-default="{% if product.selected_or_first_available_variant.quantity_rule.min %}{{ product.selected_or_first_available_variant.quantity_rule.min }}{% else %}1{% endif %}"
+      {%- liquid
+        capture mg_moq
+          render 'mg-moq', product: product
+        endcapture
+        assign mg_moq = mg_moq | plus: 0
+        assign mg_in_cart = 0
+        for mg_item in cart.items
+          if mg_item.product_id == product.id
+            assign mg_in_cart = mg_in_cart | plus: mg_item.quantity
+          endif
+        endfor
+        assign mg_qty_default = product.selected_or_first_available_variant.quantity_rule.min | default: 1
+        assign mg_need = mg_moq | minus: mg_in_cart
+        if mg_need > mg_qty_default
+          assign mg_qty_default = mg_need
+        endif
+      -%}
+      data-quantity-default="{{ mg_qty_default }}"
       data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
     >
       <div
@@ -111,6 +128,12 @@
           {%- endif -%}
 
           {% content_for 'block', type: 'quantity', id: 'quantity' %}
+
+          {%- if mg_moq > 1 -%}
+            <div class="quantity-rules mg-moq-note">
+              <span class="quantity-rules__item">Minimum order {{ mg_moq }} pieces. Mix colours freely.</span>
+            </div>
+          {%- endif -%}
 
           {%- if has_quantity_rules -%}
             <div

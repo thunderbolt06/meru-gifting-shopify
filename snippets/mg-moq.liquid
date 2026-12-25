@@ -1,0 +1,17 @@
+{%- comment -%}
+  Meru: minimum order quantity for a product, counted across all its variants.
+  10 pieces for everything except festive hampers (types Diwali Hampers, Christmas Hampers), which the FAQ says
+  can be ordered singly. Corporate Gift Hampers are branded sets and keep the minimum of 10.
+  Outputs the number only. Use: capture, then `| plus: 0`.
+  Used by quantity-selector, buy-buttons, quick-add and cart-summary. Change the rule here only.
+{%- endcomment -%}
+{%- liquid
+  assign mg_moq_value = 10
+  if product.type contains 'Hamper' or product.gift_card?
+    assign mg_moq_value = 1
+  endif
+  if product.type contains 'Corporate'
+    assign mg_moq_value = 10
+  endif
+  echo mg_moq_value
+-%}
